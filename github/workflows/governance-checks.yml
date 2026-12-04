@@ -1,0 +1,57 @@
+name: AI Governance Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  governance-checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check risk-register.csv exists
+        run: |
+          if [ ! -f governance/risk-register.csv ]; then
+            echo "::error::governance/risk-register.csv is missing"
+            exit 1
+          fi
+          risks=$(($(wc -l < governance/risk-register.csv) - 1))
+          echo "Risk register found with $risks risks"
+          if [ "$risks" -lt 5 ]; then
+            echo "::error::risk-register.csv must contain at least 5 risks"
+            exit 1
+          fi
+
+      - name: Check ai-governance-policy.md exists
+        run: |
+          if [ ! -f governance/ai-governance-policy.md ]; then
+            echo "::error::governance/ai-governance-policy.md is missing"
+            exit 1
+          fi
+          echo "AI governance policy found"
+
+      - name: Run PII protection tests
+        run: python -m pytest tests/test_privacy.py -v
+
+      - name: Run Human Oversight tests
+        run: python -m pytest tests/test_human_review.py -v
+
+      - name: Run Audit Logging tests
+        run: python -m pytest tests/test_audit_logging.py -v
+
+      - name: Run governance demo
+        run: python main.py --demo
