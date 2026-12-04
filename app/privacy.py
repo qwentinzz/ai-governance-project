@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-EMAIL_PLACEHOLDER = "[EMAIL]"
+EMAIL_PLACEHOLDER = "[MAIL]"
 PHONE_PLACEHOLDER = "[PHONE]"
 CARD_PLACEHOLDER = "[CARD]"
 
